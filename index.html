@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Word Adventure! 🌟 – Grade 1 ICT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap');
+
+  :root {
+    --bg-gradient: linear-gradient(135deg, #FFF6D6 0%, #E0F4FF 50%, #F3E5FF 100%);
+    --primary: #FF6B6B;
+    --primary-dark: #E04F4F;
+    --secondary: #4ECDC4;
+    --secondary-dark: #35B0A8;
+    --accent: #FFD166;
+    --accent-dark: #F4B932;
+    --purple: #845EC2;
+    --blue: #2C73D2;
+    --green: #00C9A7;
+    --text: #2B2D42;
+    --card-bg: #FFFFFF;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Star HUD */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 28px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    z-index: 10;
+  }
+
+  .game-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--purple);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .map-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1B4F9C;
+    transition: transform 0.1s;
+  }
+
+  .map-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #1B4F9C;
+  }
+
+  .star-tracker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #FFF9E6;
+    padding: 6px 18px;
+    border-radius: 50px;
+    border: 3px solid var(--accent);
+  }
+
+  .star-slot {
+    font-size: 1.9rem;
+    filter: grayscale(100%) opacity(0.35);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform: scale(0.9);
+  }
+
+  .star-slot.earned {
+    filter: grayscale(0%) opacity(1);
+    transform: scale(1.15);
+    text-shadow: 0 0 12px rgba(255, 209, 102, 0.9);
+  }
+
+  /* Main Slide Stage */
+  main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 980px;
+    height: 100%;
+    max-height: 610px;
+    background: var(--card-bg);
+    border-radius: 36px;
+    padding: 30px 40px;
+    box-shadow: 0 14px 35px rgba(43, 45, 66, 0.12);
+    border: 6px solid #FFFFFF;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+  }
+
+  .slide.active {
+    display: flex;
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.92) translateY(15px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .badge {
+    background: var(--accent);
+    color: var(--text);
+    padding: 6px 22px;
+    border-radius: 50px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 0 var(--accent-dark);
+  }
+
+  h1 {
+    font-size: 3.1rem;
+    margin: 8px 0;
+    color: var(--purple);
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-size: 2.3rem;
+    margin: 4px 0;
+    color: var(--text);
+  }
+
+  p.big-text {
+    font-size: 1.55rem;
+    margin: 6px 0;
+    color: #4A4E69;
+    max-width: 760px;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 60px;
+    padding: 16px 42px;
+    font-family: inherit;
+    font-size: 1.65rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 7px 0 var(--primary-dark);
+    transition: all 0.12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 var(--primary-dark);
+  }
+
+  .btn-green {
+    background: var(--green);
+    box-shadow: 0 7px 0 #009B80;
+  }
+  .btn-green:active {
+    box-shadow: 0 2px 0 #009B80;
+  }
+
+  /* Adventure Map */
+  .map-path {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    margin: 15px 0;
+  }
+
+  .level-card {
+    flex: 1;
+    background: #F8FAFC;
+    border-radius: 28px;
+    padding: 24px 18px;
+    border: 5px solid #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .level-card.unlocked {
+    background: #FFFFFF;
+    border-color: var(--secondary);
+    box-shadow: 0 10px 25px rgba(78, 205, 196, 0.25);
+    cursor: pointer;
+  }
+
+  .level-card.unlocked:hover {
+    transform: translateY(-6px);
+  }
+
+  .level-card.completed {
+    border-color: var(--accent-dark);
+    background: #FFFDF5;
+  }
+
+  .level-card.locked {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .level-icon {
+    font-size: 4rem;
+  }
+
+  .level-num {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .level-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .status-pill {
+    padding: 6px 18px;
+    border-radius: 30px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .locked .status-pill { background: #E2E8F0; color: #64748B; }
+  .unlocked .status-pill { background: var(--secondary); color: white; }
+  .completed .status-pill { background: var(--accent); color: var(--text); }
+
+  /* Level 1 Riddle Cards */
+  .riddle-box {
+    background: #F0F9FF;
+    border: 4px dashed #7DD3FC;
+    border-radius: 28px;
+    padding: 22px 35px;
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .clue-emoji {
+    font-size: 4.2rem;
+    margin-bottom: 6px;
+  }
+
+  .choice-row {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .word-btn {
+    flex: 1;
+    max-width: 230px;
+    background: white;
+    border: 4px solid #CBD5E1;
+    border-radius: 24px;
+    padding: 18px 16px;
+    font-family: inherit;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 6px 0 #CBD5E1;
+    transition: all 0.15s;
+  }
+
+  .word-btn:hover {
+    border-color: var(--blue);
+    transform: translateY(-3px);
+  }
+
+  .word-btn.correct {
+    background: #D1FAE5;
+    border-color: #10B981;
+    color: #065F46;
+    box-shadow: 0 6px 0 #10B981;
+  }
+
+  .word-btn.wrong {
+    background: #FEE2E2;
+    border-color: #EF4444;
+    color: #991B1B;
+    animation: shake 0.35s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  /* Magic Computer Reveal Box */
+  .magic-machine {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    background: #F8FAFC;
+    border: 4px solid #E2E8F0;
+    border-radius: 28px;
+    padding: 24px 36px;
+    margin: 10px 0;
+  }
+
+  .typed-word-box {
+    background: white;
+    border: 4px solid var(--purple);
+    border-radius: 18px;
+    padding: 16px 32px;
+    font-size: 2.3rem;
+    font-weight: 700;
+    color: var(--purple);
+    letter-spacing: 3px;
+  }
+
+  .generated-art-box {
+    width: 170px;
+    height: 170px;
+    background: linear-gradient(135deg, #E0F2FE, #FEF3C7);
+    border-radius: 24px;
+    border: 4px solid var(--accent-dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  /* Level 2 MS Paint Mockup */
+  .paint-window {
+    width: 100%;
+    max-width: 860px;
+    background: #F1F5F9;
+    border: 4px solid #94A3B8;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  }
+
+  .paint-titlebar {
+    background: #E2E8F0;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+  .paint-ribbon {
+    background: #FFFFFF;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-bottom: 3px solid #CBD5E1;
+    gap: 14px;
+  }
+
+  .ribbon-tool {
+    flex: 1;
+    background: #F8FAFC;
+    border: 4px solid #CBD5E1;
+    border-radius: 18px;
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ribbon-tool:hover {
+    border-color: var(--purple);
+    background: #F3E8FF;
+    transform: scale(1.04);
+  }
+
+  .ribbon-tool.highlight {
+    border-color: #10B981;
+    background: #D1FAE5;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+  }
+
+  .tool-icon { font-size: 2.3rem; }
+  .tool-label { font-size: 1.15rem; font-weight: 700; }
+
+  .paint-canvas-area {
+    display: flex;
+    height: 210px;
+    background: #E2E8F0;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .white-canvas {
+    flex: 2;
+    background: white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bg-box-demo {
+    padding: 16px 26px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #38BDF8, #818CF8);
+    transition: all 0.4s;
+    font-size: 4.2rem;
+  }
+
+  .bg-box-demo.no-bg {
+    background: transparent;
+    border: 3px dashed #94A3B8;
+  }
+
+  .creator-sidebar {
+    flex: 1.2;
+    background: #F8FAFC;
+    border-radius: 12px;
+    border: 2px solid #CBD5E1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Level 3 Step Cards */
+  .step-banner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: #FFFBEB;
+    border: 4px solid var(--accent);
+    border-radius: 28px;
+    padding: 24px 36px;
+    width: 100%;
+    max-width: 780px;
+  }
+
+  .step-big-icon {
+    font-size: 5rem;
+    background: white;
+    width: 120px;
+    height: 120px;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+    flex-shrink: 0;
+  }
+
+  .word-chips {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .chip {
+    background: var(--purple);
+    color: white;
+    padding: 8px 22px;
+    border-radius: 50px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* Feedback Message */
+  .feedback-msg {
+    font-size: 1.5rem;
+    font-weight: 700;
+    min-height: 36px;
+    color: var(--purple);
+  }
+
+  /* Star Reward Screen */
+  .big-star-burst {
+    font-size: 7.5rem;
+    animation: bounceStar 1s infinite alternate;
+  }
+
+  @keyframes bounceStar {
+    from { transform: scale(1) rotate(-5deg); }
+    to { transform: scale(1.15) rotate(5deg); }
+  }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+  <div class="game-title">🌟 Magic Word Adventure!</div>
+  <button class="map-btn" onclick="goToSlide('slide-map')">🗺️ Adventure Map</button>
+  <div class="star-tracker" title="Your Magic Stars">
+    <span style="font-size: 1.15rem; font-weight: 700;">STARS:</span>
+    <span class="star-slot" id="hud-star-1">⭐</span>
+    <span class="star-slot" id="hud-star-2">⭐</span>
+    <span class="star-slot" id="hud-star-3">⭐</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- SLIDE 0: WELCOME -->
+  <section class="slide active" id="slide-welcome">
+    <span class="badge">Grade 1 ICT • MS Paint</span>
+    <div style="font-size: 5.2rem;">🎨✨💻</div>
+    <h1>Magic Word Adventure!</h1>
+    <p class="big-text">Complete <strong>3 Fun Levels</strong> to become a<br><strong>Junior Digital Artist!</strong></p>
+    <button class="btn-primary" onclick="goToSlide('slide-map')">Start Adventure! 🚀</button>
+  </section>
+
+  <!-- SLIDE 1: 3-LEVEL MAP -->
+  <section class="slide" id="slide-map">
+    <span class="badge">Your Quest Map</span>
+    <h2>Choose Your Level!</h2>
+    <div class="map-path">
+      <div class="level-card unlocked" id="card-lvl-1" onclick="startLevel(1)">
+        <div class="level-num">LEVEL 1</div>
+        <div class="level-icon">🔍</div>
+        <div class="level-name">Guess the<br>Magic Word</div>
+        <div class="status-pill" id="pill-lvl-1">▶ PLAY</div>
+      </div>
+
+      <div class="level-card locked" id="card-lvl-2" onclick="startLevel(2)">
+        <div class="level-num">LEVEL 2</div>
+        <div class="level-icon">🪄</div>
+        <div class="level-name">Discover Magic<br>Buttons</div>
+        <div class="status-pill" id="pill-lvl-2">🔒 LOCKED</div>
+      </div>
+
+      <div class="level-card locked" id="card-lvl-3" onclick="startLevel(3)">
+        <div class="level-num">LEVEL 3</div>
+        <div class="level-icon">🎨</div>
+        <div class="level-name">Become a<br>Digital Artist</div>
+        <div class="status-pill" id="pill-lvl-3">🔒 LOCKED</div>
+      </div>
+    </div>
+    <p class="big-text" id="map-hint">Click <strong>Level 1</strong> to earn your first ⭐!</p>
+  </section>
+
+  <!-- ==================== LEVEL 1: GUESS THE MAGIC WORD ==================== -->
+
+  <!-- L1 - Task 1: TREE -->
+  <section class="slide" id="slide-l1-1">
+    <span class="badge">Level 1 • Clue 1 of 3 🔍</span>
+    <h2>Guess the Magic Word!</h2>
+    <div class="riddle-box">
+      <div class="clue-emoji">🍃🪵☀️</div>
+      <p class="big-text"><strong>"I have green leaves, a brown trunk, and birds sit on me!"</strong></p>
+    </div>
+    <div class="choice-row">
+      <button class="word-btn" onclick="checkWord(this, false, 'slide-l1-1-reveal')">🐟 FISH</button>
+      <button class="word-btn" onclick="checkWord(this, true, 'slide-l1-1-reveal')">🌳 TREE</button>
+      <button class="word-btn" onclick="checkWord(this, false, 'slide-l1-1-reveal')">🚗 CAR</button>
+    </div>
+    <div class="feedback-msg" id="fb-l1-1">Tap the matching word!</div>
+  </section>
+
+  <!-- L1 - Reveal 1: TREE -->
+  <section class="slide" id="slide-l1-1-reveal">
+    <span class="badge">Magic Question! 🤔</span>
+    <h2>What happens when we type <span style="color:var(--purple);">TREE</span> into Image Creator?</h2>
+    <div class="magic-machine">
+      <div class="typed-word-box">TREE</div>
+      <div style="font-size: 3rem;">➡️🪄➡️</div>
+      <div class="generated-art-box">🌳</div>
+    </div>
+    <p class="big-text">The computer reads our word and <strong>draws a TREE picture</strong> for us!</p>
+    <button class="btn-primary" onclick="goToSlide('slide-l1-2')">Next Clue ➡️</button>
+  </section>
+
+  <!-- L1 - Task 2: FLOWER -->
+  <section class="slide" id="slide-l1-2">
+    <span class="badge">Level 1 • Clue 2 of 3 🔍</span>
+    <h2>Guess the Magic Word!</h2>
+    <div class="riddle-box">
+      <div class="clue-emoji">🐝🌷☀️</div>
+      <p class="big-text"><strong>"I grow in a garden, smell sweet, and have colorful petals!"</strong></p>
+    </div>
+    <div class="choice-row">
+      <button class="word-btn" onclick="checkWord(this, true, 'slide-l1-2-reveal')">🌸 FLOWER</button>
+      <button class="word-btn" onclick="checkWord(this, false, 'slide-l1-2-reveal')">⚽ BALL</button>
+      <button class="word-btn" onclick="checkWord(this, false, 'slide-l1-2-reveal')">🏠 HOUSE</button>
+    </div>
+    <div class="feedback-msg" id="fb-l1-2">Tap the matching word!</div>
+  </section>
+
+  <!-- L1 - Reveal 2: FLOWER -->
+  <section class="slide" id="slide-l1-2-reveal">
+    <span class="badge">Magic Question! 🤔</span>
+    <h2>What happens when we type <span style="color:var(--purple);">FLOWER</span> into Image Creator?</h2>
+    <div class="magic-machine">
+      <div class="typed-word-box">FLOWER</div>
+      <div style="font-size: 3rem;">➡️🪄➡️</div>
+      <div class="generated-art-box">🌸</div>
+    </div>
+    <p class="big-text">Paint creates <strong>pretty FLOWER pictures</strong> we can choose from!</p>
+    <button class="btn-primary" onclick="goToSlide('slide-l1-3')">Next Clue ➡️</button>
+  </section>
+
+  <!-- L1 - Task 3: CAT -->
+  <section class="slide" id="slide-l1-3">
+    <span class="badge">Level 1 • Clue 3 of 3 🔍</span>
+    <h2>Guess the Magic Word!</h2>
+    <div class="riddle-box">
+      <div class="clue-emoji">🐾🥛🧶</div>
+      <p class="big-text"><strong>"I am furry, I chase yarn, and I say MEOW!"</strong></p>
+    </div>
+    <div class="choice-row">
+      <button class="word-btn" onclick="checkWord(this, false, 'slide-l1-3-reveal')">🦆 DUCK</button>
+      <button class="word-btn" onclick="checkWord(this, false, 'slide-l1-3-reveal')">🍎 APPLE</button>
+      <button class="word-btn" onclick="checkWord(this, true, 'slide-l1-3-reveal')">🐱 CAT</button>
+    </div>
+    <div class="feedback-msg" id="fb-l1-3">Tap the matching word!</div>
+  </section>
+
+  <!-- L1 - Reveal 3: CAT -->
+  <section class="slide" id="slide-l1-3-reveal">
+    <span class="badge">Magic Question! 🤔</span>
+    <h2>What happens when we type <span style="color:var(--purple);">CAT</span> into Image Creator?</h2>
+    <div class="magic-machine">
+      <div class="typed-word-box">CAT</div>
+      <div style="font-size: 3rem;">➡️🪄➡️</div>
+      <div class="generated-art-box">🐱</div>
+    </div>
+    <p class="big-text">Words tell the computer <strong>what picture to make!</strong></p>
+    <button class="btn-primary btn-green" onclick="completeLevel(1)">Claim Star 1! ⭐</button>
+  </section>
+
+  <!-- ==================== LEVEL 2: DISCOVER MAGIC BUTTONS ==================== -->
+
+  <!-- L2 - Intro / Look at Paint -->
+  <section class="slide" id="slide-l2-intro">
+    <span class="badge">Level 2 • Paint Magic Studio 🪄</span>
+    <h2>Meet the Magic Paint Buttons!</h2>
+    <div class="paint-window">
+      <div class="paint-titlebar">
+        <span class="dot" style="background:#FF5F56;"></span>
+        <span class="dot" style="background:#FFBD2E;"></span>
+        <span class="dot" style="background:#27C93F;"></span>
+        <span>Untitled - Paint</span>
+      </div>
+      <div class="paint-ribbon">
+        <div class="ribbon-tool">
+          <div class="tool-icon">🖼️✨</div>
+          <div class="tool-label">Image Creator</div>
+        </div>
+        <div class="ribbon-tool">
+          <div class="tool-icon">✂️🪄</div>
+          <div class="tool-label">Remove Background</div>
+        </div>
+        <div class="ribbon-tool">
+          <div class="tool-icon">↔️📋</div>
+          <div class="tool-label">Resize, Copy & Move</div>
+        </div>
+      </div>
+      <div class="paint-canvas-area">
+        <div class="white-canvas">
+          <span style="font-size: 1.5rem; color: #94A3B8; font-weight: 700;">White Drawing Canvas</span>
+        </div>
+        <div class="creator-sidebar">
+          <div style="font-weight: 700; color: var(--purple);">Image Creator</div>
+          <div style="background:white; border:2px solid #CBD5E1; border-radius:8px; padding:6px 14px; font-weight:700;">flower</div>
+          <div style="background:var(--blue); color:white; padding:4px 14px; border-radius:8px; font-size:0.95rem;">Create</div>
+        </div>
+      </div>
+    </div>
+    <p class="big-text">Can you guess which button does each magic trick?</p>
+    <button class="btn-primary" onclick="goToSlide('slide-l2-1')">Start Button Challenge! 🪄</button>
+  </section>
+
+  <!-- L2 - Challenge 1: Create Image -->
+  <section class="slide" id="slide-l2-1">
+    <span class="badge">Level 2 • Challenge 1 of 3 🪄</span>
+    <h2>Which button helps us <span style="color:var(--blue);">CREATE an image</span> from a word?</h2>
+    <div class="paint-window">
+      <div class="paint-titlebar"><span>Click the right button on the Paint ribbon!</span></div>
+      <div class="paint-ribbon">
+        <div class="ribbon-tool" onclick="checkTool(this, true, 'fb-l2-1', 'slide-l2-2')">
+          <div class="tool-icon">🖼️✨</div>
+          <div class="tool-label">Image Creator</div>
+        </div>
+        <div class="ribbon-tool" onclick="checkTool(this, false, 'fb-l2-1', 'slide-l2-2')">
+          <div class="tool-icon">✂️🪄</div>
+          <div class="tool-label">Remove Background</div>
+        </div>
+        <div class="ribbon-tool" onclick="checkTool(this, false, 'fb-l2-1', 'slide-l2-2')">
+          <div class="tool-icon">↔️📋</div>
+          <div class="tool-label">Resize, Copy & Move</div>
+        </div>
+      </div>
+      <div class="paint-canvas-area" style="height: 155px;">
+        <div class="white-canvas">
+          <span style="font-size: 4rem;">🌸</span>
+        </div>
+      </div>
+    </div>
+    <div class="feedback-msg" id="fb-l2-1">Tap a button above!</div>
+  </section>
+
+  <!-- L2 - Challenge 2: Remove Background -->
+  <section class="slide" id="slide-l2-2">
+    <span class="badge">Level 2 • Challenge 2 of 3 🪄</span>
+    <h2>Which button <span style="color:var(--purple);">REMOVES the blue box</span> behind our flower?</h2>
+    <div class="paint-window">
+      <div class="paint-titlebar"><span>Click the magic button to clean the background!</span></div>
+      <div class="paint-ribbon">
+        <div class="ribbon-tool" onclick="checkTool(this, false, 'fb-l2-2', 'slide-l2-3', true)">
+          <div class="tool-icon">🖼️✨</div>
+          <div class="tool-label">Image Creator</div>
+        </div>
+        <div class="ribbon-tool" onclick="checkTool(this, true, 'fb-l2-2', 'slide-l2-3', true)">
+          <div class="tool-icon">✂️🪄</div>
+          <div class="tool-label">Remove Background</div>
+        </div>
+        <div class="ribbon-tool" onclick="checkTool(this, false, 'fb-l2-2', 'slide-l2-3', true)">
+          <div class="tool-icon">↔️📋</div>
+          <div class="tool-label">Resize, Copy & Move</div>
+        </div>
+      </div>
+      <div class="paint-canvas-area" style="height: 155px;">
+        <div class="white-canvas">
+          <div class="bg-box-demo" id="demo-flower-bg">🌸</div>
+        </div>
+      </div>
+    </div>
+    <div class="feedback-msg" id="fb-l2-2">Watch the blue background disappear when you tap the right button!</div>
+  </section>
+
+  <!-- L2 - Challenge 3: Resize, Copy, Move -->
+  <section class="slide" id="slide-l2-3">
+    <span class="badge">Level 2 • Challenge 3 of 3 🪄</span>
+    <h2>Which tools make our picture <span style="color:var(--green);">BIGGER, MORE, or MOVE</span>?</h2>
+    <div class="paint-window">
+      <div class="paint-titlebar"><span>Click the right tool!</span></div>
+      <div class="paint-ribbon">
+        <div class="ribbon-tool" onclick="checkTool(this, false, 'fb-l2-3', 'complete-2')">
+          <div class="tool-icon">🖼️✨</div>
+          <div class="tool-label">Image Creator</div>
+        </div>
+        <div class="ribbon-tool" onclick="checkTool(this, false, 'fb-l2-3', 'complete-2')">
+          <div class="tool-icon">✂️🪄</div>
+          <div class="tool-label">Remove Background</div>
+        </div>
+        <div class="ribbon-tool" onclick="checkTool(this, true, 'fb-l2-3', 'complete-2')">
+          <div class="tool-icon">↔️📋</div>
+          <div class="tool-label">Resize, Copy & Move</div>
+        </div>
+      </div>
+      <div class="paint-canvas-area" style="height: 155px;">
+        <div class="white-canvas" style="gap: 24px;">
+          <span style="font-size: 4.5rem;">🌸</span>
+          <span style="font-size: 2.8rem;">🌸</span>
+          <span style="font-size: 2.8rem;">🌸</span>
+        </div>
+      </div>
+    </div>
+    <div class="feedback-msg" id="fb-l2-3">Tap the matching tool!</div>
+  </section>
+
+  <!-- ==================== LEVEL 3: BECOME A DIGITAL ARTIST ==================== -->
+
+  <!-- L3 - Step 1: Open Paint & Type Magic Word -->
+  <section class="slide" id="slide-l3-1">
+    <span class="badge">Level 3 • Step 1 of 4 🎨</span>
+    <h2>Open Paint & Type a Magic Word!</h2>
+    <div class="step-banner">
+      <div class="step-big-icon">⌨️✨</div>
+      <div style="text-align: left;">
+        <p class="big-text" style="margin:0 0 8px 0;"><strong>1.</strong> Open <strong>MS Paint</strong>.</p>
+        <p class="big-text" style="margin:0 0 8px 0;"><strong>2.</strong> Click <strong>Image Creator</strong>.</p>
+        <p class="big-text" style="margin:0;"><strong>3.</strong> Type <strong>1 magic word</strong> and click <strong>Create</strong>:</p>
+        <div class="word-chips">
+          <span class="chip">TREE</span>
+          <span class="chip">FLOWER</span>
+          <span class="chip">CAT</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="goToSlide('slide-l3-2')">I Created My Picture! ✅</button>
+  </section>
+
+  <!-- L3 - Step 2: Choose Favorite Picture -->
+  <section class="slide" id="slide-l3-2">
+    <span class="badge">Level 3 • Step 2 of 4 🎨</span>
+    <h2>Choose Your Favorite Picture!</h2>
+    <div class="step-banner">
+      <div class="step-big-icon">👆🌟</div>
+      <div style="text-align: left;">
+        <p class="big-text" style="margin:0 0 12px 0;"><strong>1.</strong> Look at the 3 pictures Paint made.</p>
+        <p class="big-text" style="margin:0;"><strong>2.</strong> Click the <strong>one you like best</strong> to put it on your canvas!</p>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="goToSlide('slide-l3-3')">I Picked My Favorite! ✅</button>
+  </section>
+
+  <!-- L3 - Step 3: Remove Background -->
+  <section class="slide" id="slide-l3-3">
+    <span class="badge">Level 3 • Step 3 of 4 🎨</span>
+    <h2>Remove the Background!</h2>
+    <div class="step-banner">
+      <div class="step-big-icon">✂️🪄</div>
+      <div style="text-align: left;">
+        <p class="big-text" style="margin:0 0 12px 0;"><strong>1.</strong> Click <strong>Remove Background</strong>.</p>
+        <p class="big-text" style="margin:0;"><strong>2.</strong> Watch the background disappear like magic!</p>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="goToSlide('slide-l3-4')">Background Gone! ✅</button>
+  </section>
+
+  <!-- L3 - Step 4: Resize, Copy, Move -->
+  <section class="slide" id="slide-l3-4">
+    <span class="badge">Level 3 • Step 4 of 4 🎨</span>
+    <h2>Resize, Copy, or Move It!</h2>
+    <div class="step-banner">
+      <div class="step-big-icon">↔️🖼️</div>
+      <div style="text-align: left;">
+        <p class="big-text" style="margin:0 0 10px 0;"><strong>↔️ Resize:</strong> Pull the corner to make it bigger or smaller.</p>
+        <p class="big-text" style="margin:0 0 10px 0;"><strong>📋 Copy:</strong> Make another one!</p>
+        <p class="big-text" style="margin:0;"><strong>✋ Move:</strong> Drag your picture anywhere on the page.</p>
+      </div>
+    </div>
+    <button class="btn-primary btn-green" onclick="completeLevel(3)">Finish My Artwork! 🎉</button>
+  </section>
+
+  <!-- ==================== STAR REWARD INTERSTITIAL ==================== -->
+  <section class="slide" id="slide-star-reward">
+    <span class="badge" id="reward-badge">Level Complete!</span>
+    <div class="big-star-burst">⭐</div>
+    <h1 id="reward-title">You Earned a Magic Star!</h1>
+    <p class="big-text" id="reward-sub">Awesome job! Ready for the next level?</p>
+    <button class="btn-primary" onclick="goToSlide('slide-map')">Back to Map 🗺️</button>
+  </section>
+
+  <!-- ==================== FINAL CELEBRATION SCREEN ==================== -->
+  <section class="slide" id="slide-final">
+    <div style="font-size: 4rem;">⭐⭐⭐</div>
+    <div style="font-size: 4.5rem;">🏆🎨🎉</div>
+    <h1 style="font-size: 2.85rem; color: var(--primary);">Congratulations!<br>You are now a Junior Digital Artist!</h1>
+    <p class="big-text">You used <strong>Magic Words</strong> in MS Paint to create, clean, and design your own artwork!</p>
+    <button class="btn-primary" onclick="resetGame()">Play Again 🔄</button>
+  </section>
+
+</main>
+
+<script>
+  const state = {
+    unlocked: [true, false, false],
+    completed: [false, false, false]
+  };
+
+  function goToSlide(id) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+    updateMapUI();
+  }
+
+  function updateMapUI() {
+    for (let i = 1; i <= 3; i++) {
+      const card = document.getElementById(`card-lvl-${i}`);
+      const pill = document.getElementById(`pill-lvl-${i}`);
+      const hudStar = document.getElementById(`hud-star-${i}`);
+
+      card.classList.remove('locked', 'unlocked', 'completed');
+
+      if (state.completed[i - 1]) {
+        card.classList.add('completed');
+        pill.textContent = '⭐ DONE!';
+        hudStar.classList.add('earned');
+      } else if (state.unlocked[i - 1]) {
+        card.classList.add('unlocked');
+        pill.textContent = '▶ PLAY';
+      } else {
+        card.classList.add('locked');
+        pill.textContent = '🔒 LOCKED';
+      }
+    }
+
+    const hint = document.getElementById('map-hint');
+    if (!state.completed[0]) {
+      hint.innerHTML = 'Click <strong>Level 1</strong> to earn your first ⭐!';
+    } else if (!state.completed[1]) {
+      hint.innerHTML = 'Level 2 is unlocked! Click <strong>Level 2</strong>! 🪄';
+    } else if (!state.completed[2]) {
+      hint.innerHTML = 'Final Level unlocked! Click <strong>Level 3</strong>! 🎨';
+    } else {
+      hint.innerHTML = 'All 3 Stars Earned! 🎉';
+    }
+  }
+
+  function startLevel(lvl) {
+    if (!state.unlocked[lvl - 1]) return;
+    if (lvl === 1) goToSlide('slide-l1-1');
+    if (lvl === 2) goToSlide('slide-l2-intro');
+    if (lvl === 3) goToSlide('slide-l3-1');
+  }
+
+  /* Level 1 Word Guessing */
+  function checkWord(btn, isCorrect, nextSlideId) {
+    const parent = btn.parentElement;
+    const fb = parent.nextElementSibling;
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.textContent = '🎉 YES! Great guessing!';
+      fb.style.color = '#059669';
+      launchConfetti(40);
+      setTimeout(() => {
+        btn.classList.remove('correct');
+        fb.textContent = 'Tap the matching word!';
+        fb.style.color = 'var(--purple)';
+        goToSlide(nextSlideId);
+      }, 950);
+    } else {
+      btn.classList.add('wrong');
+      fb.textContent = '🤔 Try again! Read the clue!';
+      fb.style.color = '#DC2626';
+      setTimeout(() => btn.classList.remove('wrong'), 450);
+    }
+  }
+
+  /* Level 2 Button Discovery */
+  function checkTool(el, isCorrect, fbId, nextTarget, removeBgDemo = false) {
+    const fb = document.getElementById(fbId);
+    if (isCorrect) {
+      el.classList.add('highlight');
+      fb.textContent = '🌟 Spot on! You found the magic button!';
+      fb.style.color = '#059669';
+      if (removeBgDemo) {
+        document.getElementById('demo-flower-bg').classList.add('no-bg');
+      }
+      launchConfetti(40);
+      setTimeout(() => {
+        el.classList.remove('highlight');
+        if (removeBgDemo) {
+          document.getElementById('demo-flower-bg').classList.remove('no-bg');
+        }
+        if (nextTarget === 'complete-2') {
+          completeLevel(2);
+        } else {
+          goToSlide(nextTarget);
+        }
+      }, 1150);
+    } else {
+      el.style.borderColor = '#EF4444';
+      fb.textContent = '💡 Not that one—try another button!';
+      fb.style.color = '#DC2626';
+      setTimeout(() => { el.style.borderColor = '#CBD5E1'; }, 500);
+    }
+  }
+
+  /* Complete Level & Award Star */
+  function completeLevel(lvl) {
+    state.completed[lvl - 1] = true;
+    if (lvl < 3) {
+      state.unlocked[lvl] = true;
+    }
+    updateMapUI();
+    launchConfetti(90);
+
+    if (lvl === 3) {
+      goToSlide('slide-final');
+      setTimeout(() => launchConfetti(140), 500);
+    } else {
+      document.getElementById('reward-badge').textContent = `Level ${lvl} Complete!`;
+      document.getElementById('reward-title').textContent = `You Earned Star #${lvl}!`;
+      document.getElementById('reward-sub').textContent = `Level ${lvl + 1} is now UNLOCKED on your map!`;
+      goToSlide('slide-star-reward');
+    }
+  }
+
+  function resetGame() {
+    state.unlocked = [true, false, false];
+    state.completed = [false, false, false];
+    document.querySelectorAll('.star-slot').forEach(s => s.classList.remove('earned'));
+    updateMapUI();
+    goToSlide('slide-welcome');
+  }
+
+  /* Lightweight Celebration Confetti */
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function launchConfetti(count = 60) {
+    const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#845EC2', '#00C9A7', '#2C73D2'];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        size: 8 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 3 + Math.random() * 5,
+        speedX: -2.5 + Math.random() * 5,
+        rot: Math.random() * 360,
+        rotSpeed: -6 + Math.random() * 12
+      });
+    }
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, idx) => {
+      p.y += p.speedY;
+      p.x += p.speedX;
+      p.rot += p.rotSpeed;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      ctx.restore();
+      if (p.y > canvas.height + 30) particles.splice(idx, 1);
+    });
+    requestAnimationFrame(animateConfetti);
+  }
+  animateConfetti();
+</script>
+
+</body>
+</html>
